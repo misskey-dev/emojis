@@ -1,6 +1,7 @@
 import { promises as fsp, existsSync } from 'fs';
 import { dirname, resolve } from 'path';
 import sharp from 'sharp';
+import { legacyUnicodeEmojiAliases } from '@misskey-dev/emoji-data/aliases';
 
 const assetsBuiltDir = resolve(import.meta.dirname, './../built');
 
@@ -48,6 +49,31 @@ function normalizeFluentEmojiFilename(unicode: string) {
     return removeVS16s(unicode.toLowerCase().split(' ')).map((c) => c.replace(/^0+/, '')).join('-');
 }
 
+/**
+ * 絵文字の文字列から画像ファイル名に変換
+ */
+function charToAssetFilename(char: string) {
+    return removeVS16s(Array.from(char, (c) => c.codePointAt(0)!.toString(16))).join('-');
+}
+
+/**
+ * 正規形・別名のどのファイル名でも画像を参照できるように必要に応じてコピー
+ */
+async function copyEmojiAliasAssets(dir: string, ext: string, label: string) {
+    for (const [canonical, aliases] of Object.entries(legacyUnicodeEmojiAliases)) {
+        const filenames = [...new Set([canonical, ...aliases].map((v) => `${charToAssetFilename(v)}.${ext}`))];
+        const src = filenames.find((f) => existsSync(resolve(dir, f)));
+        if (src == null) {
+            throw new Error(`[${label}] No image found for ${charToAssetFilename(canonical)} (looked for: ${filenames.join(', ')})`);
+        }
+        for (const filename of filenames) {
+            if (existsSync(resolve(dir, filename))) continue;
+            await fsp.copyFile(resolve(dir, src), resolve(dir, filename));
+            console.log(`[${label}] Copied ${src} -> ${filename}`);
+        }
+    }
+}
+
 async function build() {
     // 1. 出力ディレクトリのクリア
     if (existsSync(assetsBuiltDir)) {
@@ -73,15 +99,8 @@ async function build() {
     await fsp.cp(twemojiSrc, twemojiDest, { recursive: true });
     console.log(`Copied Twemoji SVGs from ${twemojiSrc} to ${twemojiDest}`);
 
-    // 3.5. Twemojiの目の絵文字修正
-    // https://github.com/jdecked/twemoji/issues/151
-    if (existsSync(resolve(twemojiSrc, '1f441-200d-1f5e8.svg'))) {
-        // Issue対応されるまでの間、現twemoji parserでマッチする形のファイル名でも格納
-        await fsp.cp(resolve(twemojiSrc, '1f441-200d-1f5e8.svg'), resolve(twemojiDest, '1f441-fe0f-200d-1f5e8-fe0f.svg'), { force: true });
-    } else if (existsSync(resolve(twemojiSrc, '1f441-fe0f-200d-1f5e8-fe0f.svg'))) {
-        // Issue対応後、旧twemoji parserでマッチする形のファイル名でも格納
-        await fsp.cp(resolve(twemojiSrc, '1f441-fe0f-200d-1f5e8-fe0f.svg'), resolve(twemojiDest, '1f441-200d-1f5e8.svg'), { force: true });
-    }
+    // 3.5. Twemojiの別名ファイルの用意
+    await copyEmojiAliasAssets(twemojiDest, 'svg', 'Twemoji');
 
     // 4. Fluent Emojiのコピー
     const definitions = fsp.glob(`${import.meta.dirname}/../../../fluent-emoji/assets/*/metadata.json`);
@@ -137,6 +156,9 @@ async function build() {
         }
     }
     console.log(`Copied Fluent Emoji images to ${fluentEmojiDest}`);
+
+    // 4.5. Fluent Emojiの別名ファイルの用意
+    await copyEmojiAliasAssets(fluentEmojiDest, 'png', 'Fluent Emoji');
 }
 
 build().catch((error) => {

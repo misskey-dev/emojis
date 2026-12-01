@@ -9,6 +9,7 @@ export default defineConfig(() => {
         entry: {
             index: './src/index.ts',
             regex: './src/regex/index.ts',
+            aliases: './src/aliases/index.ts',
             indexes: './src/indexes/index.ts',
         },
         outDir: './built',
