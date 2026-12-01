@@ -12,4 +12,4 @@ packages/emoji-assets/LICENSE
 packages/emoji-assets/LICENSE-*
 packages/emoji-data/LICENSE
 packages/emoji-data/LICENSE-*
-packages/emoji-data/src/regex/index.ts
+packages/emoji-data/src/regex/data.ts
