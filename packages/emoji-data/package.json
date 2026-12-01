@@ -21,6 +21,11 @@
       "require": "./built/regex.cjs",
       "types": "./built/regex.d.ts"
     },
+    "./aliases": {
+      "import": "./built/aliases.mjs",
+      "require": "./built/aliases.cjs",
+      "types": "./built/aliases.d.ts"
+    },
     "./indexes": {
       "import": "./built/indexes.mjs",
       "require": "./built/indexes.cjs",
