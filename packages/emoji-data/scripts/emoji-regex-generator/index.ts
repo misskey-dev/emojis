@@ -7,7 +7,7 @@ export async function generateEmojiRegex(): Promise<void> {
     const __dirname = import.meta.dirname;
     const configPath = resolve(__dirname, '../../../../twemoji-parser/src/scala/config/src/main/resources/config/emoji.yml');
     const templatePath = resolve(__dirname, './regex.js.mustache');
-    const outputPath = resolve(__dirname, '../../src/regex/index.ts');
+    const outputPath = resolve(__dirname, '../../src/regex/data.ts');
 
     console.log(`Loading config from ${configPath}...`);
     const yamlContent = await fsp.readFile(configPath, 'utf8');

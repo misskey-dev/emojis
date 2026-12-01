@@ -419,7 +419,46 @@ export function generateRegexView(yamlContent: string): Record<string, string> {
 
     const multiDiversityRegex = regexFromCodepointSequences(multiDiversityCodepointSequences);
 
+    //#region prefilter
+    // emojiRegex のマッチの先頭になり得るコードポイントの集合（前段フィルタ用）。
+    // テンプレート（regex.js.mustache）の各選択肢の先頭要素と対応させること。
+    const startCodePointSourcesByAlternative: Record<string, number[][]> = {
+        multiDiversity: multiDiversityCodepointSequences,
+        manWomanPerson: [[ManCodePoint], [WomanCodePoint], [PersonCodePoint]],
+        zwjTrailingGenderWithVariant: codePointSequencesByZwjDiversityType(ZwjDiversityType.TrailingGenderWithVariant),
+        zwjTrailingGenderWithoutVariant: codePointSequencesByZwjDiversityType(ZwjDiversityType.TrailingGenderWithoutVariant),
+        zwj: zwjNonDiversityItems.map(v => v.codepoints),
+        keycapPrefix: codePointSequencesByType('keycap').map(cp => cp.filter(v => v !== KeycapCodePoint)),
+        textDefault: codePointSequencesByType('text-default'),
+        variant: codePointSequencesByType('variant'),
+        variantDiversity: codePointSequencesByType('variant,diversity'),
+        directionalDiversity: codePointSequencesByType('directional,diversity'),
+        diversity: codePointSequencesByType('diversity'),
+        normal: [
+            ...codePointSequencesByType('flag'),
+            ...codePointSequencesByType('regional'),
+            ...codePointSequencesByType('normal'),
+        ],
+        vs16: [[VS16CodePoint]],
+    };
+    const emojiStartCodePoints = new Set<number>();
+    for (const [name, sequences] of Object.entries(startCodePointSourcesByAlternative)) {
+        // 空の選択肢があると後続要素が先頭になり、この導出が成り立たなくなるため検出する
+        if (sequences.length === 0 || sequences.some(seq => seq.length === 0)) {
+            throw new Error(`Cannot derive emoji start code points: alternative "${name}" has an empty sequence`);
+        }
+        for (const seq of sequences) {
+            emojiStartCodePoints.add(seq[0]);
+        }
+    }
+    const emojiStartCodePointRanges = findContiguousSpans([...emojiStartCodePoints])
+        .flatMap(([start, end]) => [start, end])
+        .map(v => '0x' + v.toString(16))
+        .join(', ');
+    //#endregion prefilter
+
     return {
+        emojiStartCodePointRanges,
         keycap,
         zwj,
         vs15,
