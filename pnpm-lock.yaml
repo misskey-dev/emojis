@@ -20,6 +20,9 @@ importers:
 
   packages/emoji-assets:
     devDependencies:
+      '@misskey-dev/emoji-data':
+        specifier: workspace:*
+        version: link:../emoji-data
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.11)
