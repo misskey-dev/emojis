@@ -44,7 +44,7 @@
   },
   "author": "Misskey Project",
   "license": "MIT AND Unicode-3.0",
-  "packageManager": "pnpm@10.33.2",
+  "packageManager": "pnpm@12.31.0",
   "files": [
     "built",
     "LICENSE-*"
@@ -53,10 +53,10 @@
     "@types/mustache": "^4.2.6",
     "cldr-annotations-derived-full": "^48.2.0",
     "cldr-annotations-full": "^48.2.0",
-    "js-yaml": "^5.5.0",
+    "js-yaml": "^5.6.2",
     "kuromojin": "^3.1.0",
     "mustache": "^4.2.0",
-    "tsdown": "^0.23.7",
+    "tsdown": "^0.23.13",
     "wanakana": "^5.3.1"
   }
 }

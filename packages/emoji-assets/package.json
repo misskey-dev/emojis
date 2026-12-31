@@ -16,7 +16,7 @@
   },
   "author": "Misskey Project",
   "license": "MIT AND CC-BY-4.0",
-  "packageManager": "pnpm@10.33.2",
+  "packageManager": "pnpm@12.31.0",
   "files": [
     "built",
     "LICENSE-*"
