@@ -39,7 +39,7 @@
     "url": "https://github.com/misskey-dev/emojis"
   },
   "scripts": {
-    "build": "tsdown --config-loader unrun",
+    "build": "tsdown --config-loader tsx",
     "update-definitions": "tsx ./scripts/emojilist-indexes-updater/index.ts"
   },
   "author": "Misskey Project",
